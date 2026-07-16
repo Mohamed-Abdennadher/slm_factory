@@ -1,0 +1,11 @@
+[project]
+name = "model-playground"
+version = "0.1.0"
+description = "Add your description here"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "openai>=2.45.0",
+    "requests>=2.34.2",
+    "surya-ocr>=0.21.2",
+]
