@@ -1,0 +1,97 @@
+# =============================================================================
+# Use Case: Text Generation
+# =============================================================================
+# Controls how generation models are used for NLP tasks on financial documents
+# (QA, summarisation, key-value extraction).
+# Models are referenced by key from configs/models.yaml.
+# =============================================================================
+
+# The active model to use when running generation pipelines.
+# Override per-experiment by passing --model-key at the CLI.
+active_model: "qwen2_5_3b_instruct"
+
+# ---------------------------------------------------------------------------
+# Task definitions
+# ---------------------------------------------------------------------------
+tasks:
+
+  # --- Financial document Q&A ---
+  financial_qa:
+    description: "Answer questions about French financial regulatory documents."
+    prompt_template: "chat"         # "chat" | "completion" | "custom"
+    system_prompt: >
+      Tu es un assistant expert en documents financiers réglementaires tunisiens.
+      Réponds de manière concise et précise en te basant uniquement sur le contexte fourni.
+      Si l'information n'est pas dans le contexte, dis-le clairement.
+    max_context_chars: 4000
+    evaluation_metrics:
+      - "exact_match"
+      - "bert_score"
+      - "rouge_l"
+    models_to_compare:
+      - "qwen2_5_1_5b_instruct"
+      - "qwen2_5_3b_instruct"
+      - "phi3_5_mini_instruct"
+      - "gemma3_1b_it"
+      - "gpt4o_mini"
+
+  # --- Key-value extraction from tables / reports ---
+  key_value_extraction:
+    description: >
+      Extract structured key-value pairs from OCR'd financial table text.
+    prompt_template: "chat"
+    output_format: "json"
+    system_prompt: >
+      Tu es un expert en extraction d'information financière.
+      Extrait les paires clé-valeur du texte suivant au format JSON.
+      Réponds uniquement avec le JSON, sans commentaires.
+    max_context_chars: 3000
+    evaluation_metrics:
+      - "exact_match"
+      - "f1_field_level"
+    models_to_compare:
+      - "qwen2_5_3b_instruct"
+      - "phi4_mini_instruct"
+      - "gemma3_4b_it"
+      - "llama3_2_3b_instruct"
+      - "gpt4o_mini"
+
+  # --- Abstractive summarisation ---
+  summarisation:
+    description: "Summarise French financial regulatory announcements."
+    prompt_template: "chat"
+    system_prompt: >
+      Résume le document suivant en 3 à 5 phrases claires, en préservant les
+      informations essentielles (dates, chiffres, décisions réglementaires).
+    max_context_chars: 6000
+    max_summary_tokens: 256
+    evaluation_metrics:
+      - "rouge_1"
+      - "rouge_2"
+      - "rouge_l"
+      - "bert_score"
+    models_to_compare:
+      - "qwen2_5_3b_instruct"
+      - "gemma3_4b_it"
+      - "llama3_2_3b_instruct"
+      - "gpt4o_mini"
+
+# ---------------------------------------------------------------------------
+# Inference overrides per model (merged with defaults in models.yaml)
+# ---------------------------------------------------------------------------
+# These override inference_params for generation tasks specifically.
+model_overrides:
+  qwen2_5_1_5b_instruct:
+    max_new_tokens: 256
+    temperature: 0.05
+
+  gpt4o_mini:
+    response_format: "json_object"  # for key_value_extraction only
+
+# ---------------------------------------------------------------------------
+# Batch inference settings
+# ---------------------------------------------------------------------------
+batch:
+  batch_size: 8
+  num_workers: 2
+  prefetch_factor: 2

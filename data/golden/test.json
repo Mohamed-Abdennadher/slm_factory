@@ -1,0 +1,14 @@
+{
+    "value": "48",
+    "row_headers": [
+        "Volume moyen échangé"
+    ],
+    "col_headers": [
+        "Secteur Financier",
+        "Sociétés d'investissement"
+    ],
+    "cell_position": {
+        "row": 2,
+        "col": 1
+    }
+}

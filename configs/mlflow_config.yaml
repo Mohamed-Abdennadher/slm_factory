@@ -1,0 +1,112 @@
+# =============================================================================
+# MLflow Tracking Configuration
+# =============================================================================
+
+tracking:
+  tracking_uri: "http://localhost:5000"   # set to "mlruns" for local file-based tracking
+  artifact_root: "mlartifacts"            # relative to tracking server or workspace root
+  registry_uri: null                      # null = same as tracking_uri
+
+# ---------------------------------------------------------------------------
+# Experiments
+# ---------------------------------------------------------------------------
+# Each experiment groups related runs. Reference these names in your pipeline.
+experiments:
+  ocr_benchmark:
+    name: "ocr_benchmark"
+    description: >
+      Benchmark of OCR backends (surya, docling, marker) across document types
+      (raw text, simple tables, complex tables, mixed). Metrics: char_count,
+      word_count, total_time_sec, inference_sec, ppm, peak_vram_mb,
+      levenshtein_similarity, bleu, cer.
+    tags:
+      project: "model_playground"
+      domain: "document_understanding"
+      task: "ocr"
+
+  table_extraction:
+    name: "table_extraction"
+    description: >
+      Evaluate table structure recognition models (unitable_tsr, docling)
+      on simple and complex financial tables. Metrics: teds_score,
+      struct_similarity, cell_accuracy.
+    tags:
+      project: "model_playground"
+      domain: "document_understanding"
+      task: "table_extraction"
+
+  table_header_detection:
+    name: "table_header_detection"
+    description: >
+      Evaluate SLMs and LLMs on detecting table header rows and columns 
+      from HTML tables. Metrics: exact_match_rate, combined_f1, row_f1, col_f1.
+    tags:
+      project: "model_playground"
+      domain: "document_understanding"
+      task: "header_detection"
+
+  text_generation:
+    name: "text_generation"
+    description: >
+      Compare SLM / LLM performance on financial document QA, summarisation,
+      and key-value extraction tasks. Metrics: rouge, bert_score, exact_match.
+    tags:
+      project: "model_playground"
+      domain: "nlp"
+      task: "text_generation"
+
+  table_classification:
+    name: "table_classification"
+    description: >
+      Train and evaluate lightweight classifiers that predict table type
+      (simple / complex / financial) from document page images.
+    tags:
+      project: "model_playground"
+      domain: "computer_vision"
+      task: "classification"
+
+  lora_finetuning:
+    name: "lora_finetuning"
+    description: >
+      LoRA fine-tuning experiments on SLMs for domain adaptation to
+      French financial documents.
+    tags:
+      project: "model_playground"
+      domain: "nlp"
+      task: "finetuning"
+
+# ---------------------------------------------------------------------------
+# Metric logging configuration
+# ---------------------------------------------------------------------------
+logging:
+  log_system_metrics: true          # CPU / GPU / RAM via mlflow.system_metrics
+  log_model_signature: true
+  log_input_examples: true
+  step_logging: true                # log metrics per step during training
+
+  # Metrics to auto-log for every run (additional ones are task-specific)
+  common_metrics:
+    - "peak_vram_mb"
+    - "total_time_sec"
+    - "throughput_items_per_sec"
+
+# ---------------------------------------------------------------------------
+# Artifact logging
+# ---------------------------------------------------------------------------
+artifacts:
+  # Directories / files to log as artifacts in each run
+  auto_log:
+    - "configs/"                    # snapshot the full config for reproducibility
+  # Registered model names (Model Registry)
+  registered_models:
+    surya_ocr_prod: "surya_ocr_production"
+    table_classifier_prod: "table_classifier_production"
+    slm_generation_prod: "slm_generation_production"
+
+# ---------------------------------------------------------------------------
+# MLflow UI settings (informational only, configure the server separately)
+# ---------------------------------------------------------------------------
+ui:
+  host: "0.0.0.0"
+  port: 5000
+  workers: 1

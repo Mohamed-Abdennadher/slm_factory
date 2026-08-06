@@ -1,0 +1,134 @@
+# =============================================================================
+# Model Registry
+# =============================================================================
+generation_models:
+
+  # --- Local GGUF models (llama.cpp api_server) ---
+
+  qwen3_4b_instruct:
+    local_path: "D:\\llamacpp\\models\\Qwen_Qwen3-4B-Instruct-2507-Q5_K_M.gguf"
+    architecture: "qwen3"
+    backend: "api_server"
+    base_url: "http://localhost:8000/v1"
+    model_name: "qwen3_4b_instruct"
+    app_type : "llama.cpp"
+    quantization : "Q5_K_M"
+    inference_params:
+      n_ctx: 6096
+      n_batch: 512
+      temperature: 0.1
+      max_tokens: 2096
+      top_p: 0.9
+      top_k: 1
+  
+  qwen3_4b_thinking:
+    local_path: "D:\\llamacpp\\models\\Qwen_Qwen3-4B-Thinking-2507-Q5_K_M.gguf"
+    architecture: "qwen3"
+    backend: "api_server"
+    base_url: "http://localhost:8000/v1"
+    model_name: "qwen3_4b_thinking"
+    app_type : "llama.cpp"
+    quantization : "Q5_K_M"
+    inference_params:
+      n_ctx: 6096
+      n_batch: 512
+      temperature: 0.1
+      max_tokens: 2096
+      top_p: 0.9
+      top_k: 1
+  
+  nuextract_2.0_4b:
+    local_path: "D:\\llamacpp\\models\NuExtract-2.0-4B-Q4_K_M.gguf"
+    architecture: "qwen2"
+    backend: "api_server"
+    base_url: "http://localhost:8000/v1"
+    model_name: "NuExtract_2.0_4b"
+    app_type : "llama.cpp"
+    quantization : "Q4_K_M"
+    inference_params:
+      n_ctx: 6096
+      n_batch: 512
+      temperature: 0.1
+      max_tokens: 6096
+      repetition_penalty: 1.02
+
+  llama3.2_3b_instruct_q4:
+    local_path: "D:\\llamacpp\\models\\Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+    architecture: "llama"
+    backend: "api_server"
+    base_url: "http://localhost:8000/v1"
+    model_name: "llama3.2_3b_instruct_q4"
+    app_type : "llama.cpp"
+    quantization : "Q4_K_M"
+    inference_params:
+      n_ctx: 6096
+      n_batch: 512
+      temperature: 0.1
+      max_tokens: 6096
+      top_p: 0.9
+      top_k: 1
+      repetition_penalty : 0.5
+
+  qwen2_5_coder_3b_gguf:
+    local_path: "D:\\llamacpp\\models\\qwen2.5-coder-3b.gguf"
+    architecture: "qwen2"
+    backend: "api_server"
+    base_url: "http://localhost:8000/v1"
+    model_name: "qwen2.5-coder-3b"
+    app_type : "llama.cpp"
+    quantization : "Q4_K_M"
+    inference_params:
+      n_ctx: 4096
+      n_batch: 512
+      temperature: 0.1
+      max_tokens: 4096
+      repetition_penalty: 1
+
+  qwen2_5_coder_3b_instruct:
+    local_path: "D:\\llamacpp\\models\\Qwen2.5-Coder-3B-Instruct-Q4_K_M.gguf"
+    architecture: "qwen2"
+    backend: "api_server"
+    base_url: "http://localhost:8000/v1"
+    model_name: "qwen2.5-coder-3b-instruct"
+    app_type : "llama.cpp"
+    quantization : "Q4_K_M"
+    inference_params:
+      n_ctx: 4096
+      n_batch: 512
+      temperature: 0.1
+      max_tokens: 4096
+      repetition_penalty: 1
+
+  phi4_mini_instruct_4b_q4:
+    local_path: "D:\\llamacpp\\models\\Phi-4-mini-instruct-Q4_K_M.gguf"
+    architecture: "phi4"
+    backend: "api_server"
+    base_url: "http://localhost:8000/v1"
+    model_name: "phi4_mini_instruct_4b_q4"
+    app_type : "llama.cpp"
+    quantization : "Q4_K_M"
+    inference_params:
+      temperature: 0.1
+      max_new_tokens: 6096
+
+  # --- HuggingFace models ---
+
+  qwen2_5_3b_instruct:
+    repo_id: "Qwen/Qwen2.5-3B-Instruct"
+    architecture: "qwen2"
+    torch_dtype: "bfloat16"
+    device_map: "auto"
+    backend: "api_server"
+    app_type : "transformers"
+    quantization:
+      load_in_4bit: true
+      bnb_4bit_quant_type: "nf4"
+      bnb_4bit_use_double_quant: true
+      bnb_4bit_compute_dtype: "bfloat16"
+    inference_params:
+      temperature: 0.1
+      max_new_tokens: 512
+      top_p: 0.9
+      repetition_penalty: 1.1
+      do_sample: true
+      stop_sequences: ["<|im_end|>"]

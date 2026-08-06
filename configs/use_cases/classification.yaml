@@ -1,0 +1,139 @@
+# =============================================================================
+# Use Case: Classification
+# =============================================================================
+# Covers both document-type classification and table-type classification.
+# Models are referenced by key from configs/models.yaml.
+# =============================================================================
+
+# Active classifier for ad-hoc inference.
+active_model: "table_type_classifier"
+
+# ---------------------------------------------------------------------------
+# Label schemas
+# ---------------------------------------------------------------------------
+label_schemas:
+
+  table_type:
+    description: "Classify a page or image region as a specific table type."
+    labels:
+      0: "simple_table"            # uniform grid, no merged cells
+      1: "complex_table"           # merged cells / multi-level headers
+      2: "financial_table"         # financial statements (bilan, P&L, etc.)
+    num_labels: 3
+
+  document_type:
+    description: "Classify a full document page by its primary content type."
+    labels:
+      0: "raw_text"
+      1: "simple_table"
+      2: "complex_table"
+      3: "mixed_content"           # text + tables on same page
+      4: "form"
+    num_labels: 5
+
+# ---------------------------------------------------------------------------
+# Table type classification task
+# ---------------------------------------------------------------------------
+table_classification:
+  label_schema: "table_type"
+  model: "table_type_classifier"
+
+  data:
+    root_dir: "data/classification/tables"
+    train_split: "train"
+    val_split: "val"
+    test_split: "test"
+    annotation_file: "data/classification/tables/labels.json"
+    train_ratio: 0.70
+    val_ratio: 0.15
+    test_ratio: 0.15
+    seed: 42
+
+  augmentation:
+    enabled: true
+    transforms:
+      - name: "random_horizontal_flip"
+        p: 0.3
+      - name: "random_rotation"
+        degrees: 5
+        p: 0.4
+      - name: "color_jitter"
+        brightness: 0.2
+        contrast: 0.2
+        p: 0.3
+      - name: "gaussian_blur"
+        kernel_size: 3
+        p: 0.2
+      - name: "random_erasing"        # simulates scanning artefacts
+        p: 0.1
+
+  evaluation_metrics:
+    - "accuracy"
+    - "f1_macro"
+    - "f1_per_class"
+    - "confusion_matrix"
+    - "roc_auc"
+
+  mlflow:
+    experiment: "table_classification"
+    run_name_prefix: "table_clf"
+    log_confusion_matrix: true
+    log_per_class_metrics: true
+    register_best_model: true
+    registered_model_name: "table_classifier_production"
+
+# ---------------------------------------------------------------------------
+# Document type classification task
+# ---------------------------------------------------------------------------
+document_classification:
+  label_schema: "document_type"
+  model: "doc_type_classifier"
+
+  data:
+    root_dir: "data/classification/documents"
+    train_split: "train"
+    val_split: "val"
+    test_split: "test"
+    annotation_file: "data/classification/documents/labels.json"
+    train_ratio: 0.70
+    val_ratio: 0.15
+    test_ratio: 0.15
+    seed: 42
+
+  augmentation:
+    enabled: true
+    transforms:
+      - name: "random_horizontal_flip"
+        p: 0.2
+      - name: "random_rotation"
+        degrees: 3
+        p: 0.3
+      - name: "color_jitter"
+        brightness: 0.15
+        contrast: 0.15
+        p: 0.25
+
+  evaluation_metrics:
+    - "accuracy"
+    - "f1_macro"
+    - "f1_per_class"
+    - "confusion_matrix"
+
+  mlflow:
+    experiment: "table_classification"
+    run_name_prefix: "doc_clf"
+    log_confusion_matrix: true
+    log_per_class_metrics: true
+    register_best_model: false
+
+# ---------------------------------------------------------------------------
+# Shared training settings  (apply to all classifiers unless overridden)
+# ---------------------------------------------------------------------------
+training:
+  output_dir: "outputs/classifiers"
+  save_best_only: true
+  early_stopping_patience: 5
+  gradient_clip_max_norm: 1.0
+  mixed_precision: "bf16"          # "no" | "fp16" | "bf16"
+  dataloader_num_workers: 4
+  seed: 42

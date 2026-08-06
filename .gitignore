@@ -16,15 +16,19 @@ wheels/
 .egg
 
 # Virtual environments
-.env
 .venv/
 env/
 venv/
 ENV/
 
+# Environment variables
+.env
+.env.*
+!.env.example
+
 # Jupyter Notebook
 .ipynb_checkpoints/
-*/.ipynb_checkpoints/
+**/.ipynb_checkpoints/
 
 # IDEs and Editors
 .vscode/
@@ -32,19 +36,36 @@ ENV/
 *.swp
 *.swo
 
-# Data & Output (Prevent committing large files / benchmark results)
+# Logs and Caches
+*.log
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# Project Outputs & Artifacts
+outputs/
 output/
-data/artefacts/
 data/artifacts/
 
-# Ignore large datasets / models (uncomment if you want to ignore ALL pdfs/models locally)
-# *.pdf
-# *.csv
-# *.parquet
-# *.pt
-# *.bin
-# *.gguf
+# Ignore large dataset/model file types globally
+*.pdf
+*.csv
+*.parquet
+*.pt
+*.bin
+*.gguf
+*.safetensors
+*.onnx
+*.h5
+*.pb
 
 # OS generated files
 .DS_Store
+.DS_Store?
 Thumbs.db
+ehthumbs.db
+
+# MLflow tracking and artifacts
+mlruns/
+mlartifacts/
+

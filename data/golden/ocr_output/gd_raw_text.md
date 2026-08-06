@@ -1,5 +1,3 @@
-## Page -8-
-
 Communiqué du Conseil du Marché Financier
 
 ### PRECISIONS RELATIVES AUX INFORMATIONS ESG A FOURNIR PAR LES SOCIETES FAISANT APPEL PUBLIC A L’EPARGNE DANS LES NOTES AUX ETATS FINANCIERS
@@ -15,8 +13,6 @@ Cette information est fournie, sur la base d’une appréciation de la matérial
 À cet effet et pour l’élaboration de cette section, les sociétés peuvent s’appuyer sur les principes des normes internationales de durabilité IFRS S1 et IFRS S2, dans le respect du cadre conceptuel de la comptabilité.
 
 N°7639 Vendredi 26 juin 2026
-
-## Page -9-
 
 Cette section devrait au moins couvrir les quatre axes suivants :
 
@@ -44,8 +40,6 @@ Pour les états financiers clos au 31 décembre 2025, l’information ESG fourni
 
 N°7639 Vendredi 26 juin 2026
 
-## Page -10-
-
 Cette approche relève d’une logique de « Comply or Explain » visant à accompagner les sociétés dans une montée en maturité graduelle du reporting ESG, sans remettre en cause les principes de matérialité financière, de proportionnalité et d’image fidèle. Le cas échéant, la société indique les principaux postes des états financiers susceptibles d’être affectés par les enjeux ESG, conformément aux principes du cadre conceptuel de la comptabilité et, à titre d’orientation, aux principes des normes internationales de durabilité IFRS S1 et IFRS S2.
 
 En ce qui concerne l’information relative au Mécanisme d’Ajustement Carbone aux Frontières (MACF) à fournir dans les notes aux états financiers arrêtés au 31 décembre 2025, les sociétés concernées par ce Mécanisme, apprécient conformément au cadre conceptuel de la comptabilité, si leur exposition au dispositif MACF est de nature à avoir une incidence financière significative.
@@ -57,14 +51,6 @@ Le CMF invite l’ensemble des sociétés faisant appel public à l’épargne �
 2026 - AC - 003
 
 N°7639 Vendredi 26 juin 2026
-
-## [Cover page]
-
-**Rapport**
-**Annuel**
-**2 0 2 0**
-
-## 3
 
 **Monsieur le Président de la République,**
 
@@ -78,8 +64,6 @@ A l’instar des autres économies du monde, l’économie tunisienne a pâti de
 
 La faiblesse de l’activité économique, enregistrée en 2020, est due essentiellement à la détérioration des indicateurs du secteur de services marchands qui a connu une contraction de -13.3% contre 2.6% en 2019 et à
 
-## 11
-
 Le Conseil du Marché Financier a également participé au cours de l’année 2020 à la préparation de la loi n°2020-37 du 6 août 2020 relative au crowdfunding. En effet, cette nouvelle activité financière constitue une solution idoine pour octroyer des ressources financières aux petites et moyennes entreprises ainsi qu’aux sociétés start-up via la collecte de fonds auprès du public à partir d’une plateforme internet dédiée à cet effet. Le financement des projets ou des sociétés peut se faire soit à travers l’investissement dans des valeurs mobilières soit via l’octroi de prêt ou de dons.
 
 **Monsieur le Président,**
@@ -88,10 +72,8 @@ L’accroissement et la célérité que connaissent actuellement les transferts 
 
 Dans ce cadre, et nonobstant les défis posés par la diffusion de la pandémie de COVID-19 aussi bien au niveau national qu’international, le Conseil du Marché Financier a pris soin de renforcer les opportunités de coopération régionale et internationale. Le Conseil a ainsi poursuivi ses diverses activités liées à la communication et à l’échange d’expertise avec ses homologues internationaux et ce, en traitant les demandes d’information rentrant dans le domaine d’intervention du régulateur, ayant trait aux spécificités du cadre légal et règlementaire relatif au marché financier tunisien, ainsi qu’aux diverses mesures adoptées pour faire face à la propagation de la pandémie mondiale.
 
-## 15
-
 | |  | Page |
-| --- | --- | --- |
+| ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
 | | 2. Le contrôle de l’information relative à la gestion des OPCVM | 105 |
 | | 3. Le contrôle des gestionnaires des OPCVM | 123 |
 | | 4. Le contrôle des dépositaires des OPCVM et des distributeurs | 135 |
@@ -105,8 +87,6 @@ Dans ce cadre, et nonobstant les défis posés par la diffusion de la pandémie 
 | | 1. Plainte relative à l’applicabilité des clauses d’agrément d’une société faisant appel public à l’épargne | 152 |
 | | 2. Plainte concernant une demande relative au sort des droits attachés à des actions | 153 |
 
-## 28
-
 # CHAPITRE I
 
 # LES MESURES EXCEPTIONNELLES ADOPTEES POUR FAIRE FACE A L’EPIDEMIE DE COVID-19
@@ -118,8 +98,6 @@ Dans le sillage des mesures de prévention instaurées par les autorités publiq
 En date du 19 mars 2020, le Conseil du Marché Financier a publié sur son bulletin officiel ainsi que sur son site internet un communiqué pour informer le public de l’adoption de mesures exceptionnelles visant à :
 
 - Encourager les sociétés faisant appel public à l’épargne à privilégier les moyens de communication audiovisuelle pour la tenue à distance des réunions de leurs assemblées générales afin de garantir la diffusion en direct desdites assemblées et préserver les droits des actionnaires ;
-
-## 29
 
 - Encourager les sociétés faisant appel public à l’épargne à inciter leurs actionnaires à voter par correspondance ou à se faire représenter par toute personne munie d’un mandat spécial à charge pour eux de de respecter les conditions suivantes :
 

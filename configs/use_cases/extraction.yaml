@@ -1,0 +1,105 @@
+# =============================================================================
+# Use Case: Document & Table Extraction  (OCR / Document Parsing)
+# =============================================================================
+# Controls OCR benchmarking and table structure recognition pipelines.
+# Models are referenced by key from configs/models.yaml.
+# =============================================================================
+
+# Active OCR backend for ad-hoc extraction runs.
+active_model: "surya_ocr"
+
+# ---------------------------------------------------------------------------
+# Benchmark scenarios
+# ---------------------------------------------------------------------------
+# These map to the keys in data/artifacts/ocr_output/benchmark_dict.json
+scenarios:
+  raw_text:
+    description: "Single-column or multi-column text-heavy PDFs."
+    input_dir: "data/raw/pdfs"
+    output_dir: "data/artifacts/ocr_output"
+    file_pattern: "raw_text*.pdf"
+    reference_dir: "data/references/raw_text"
+
+  simple_tables:
+    description: "PDFs containing simple, well-structured tables."
+    input_dir: "data/raw/pdfs"
+    output_dir: "data/artifacts/ocr_output"
+    file_pattern: "simple_tables*.pdf"
+    reference_dir: "data/references/simple_tables"
+
+  complex_tables:
+    description: "PDFs with merged cells, multi-level headers, nested tables."
+    input_dir: "data/raw/pdfs"
+    output_dir: "data/artifacts/ocr_output"
+    file_pattern: "complex_tables*.pdf"
+    reference_dir: "data/references/complex_tables"
+
+  mixed_content:
+    description: "PDFs combining text paragraphs and tables."
+    input_dir: "data/raw/pdfs"
+    output_dir: "data/artifacts/ocr_output"
+    file_pattern: "mixed*.pdf"
+    reference_dir: "data/references/mixed"
+
+# ---------------------------------------------------------------------------
+# OCR benchmark configuration
+# ---------------------------------------------------------------------------
+ocr_benchmark:
+  backends_to_compare:
+    - "surya_ocr"
+    - "docling"
+    - "marker"
+
+  evaluation_metrics:
+    text_quality:
+      - "levenshtein_similarity"    # 1 - (edit_dist / max_len)
+      - "cer"                       # character error rate
+      - "wer"                       # word error rate
+      - "bleu"
+    performance:
+      - "total_time_sec"
+      - "inference_sec"
+      - "ppm"                       # pages per minute
+      - "peak_vram_mb"
+    output_stats:
+      - "char_count"
+      - "word_count"
+      - "page_count"
+
+  # Pre/post processing
+  preprocessing:
+    deskew: true
+    denoise: false
+    upscale: true                   # handled per-model in models.yaml
+  postprocessing:
+    strip_artifacts: true           # remove lone punctuation noise lines
+    normalize_whitespace: true
+    remove_headers_footers: false   # experimental
+
+# ---------------------------------------------------------------------------
+# Table structure recognition benchmark
+# ---------------------------------------------------------------------------
+table_recognition:
+  backends_to_compare:
+    - "unitable_tsr"
+    - "docling"
+
+  evaluation_metrics:
+    - "teds_score"                  # Tree Edit Distance-based Similarity
+    - "struct_similarity"
+    - "cell_f1"
+    - "total_time_sec"
+    - "peak_vram_mb"
+
+  input_dir: "data/raw/table_images"
+  output_dir: "data/artifacts/table_recognition"
+  annotation_file: "data/references/table_annotations.json"
+
+# ---------------------------------------------------------------------------
+# Output format per backend
+# ---------------------------------------------------------------------------
+output_formats:
+  surya_ocr: "markdown"
+  docling: "html"                   # docling native HTML with table markup
+  marker: "markdown"
+  unitable_tsr: "html_table"
