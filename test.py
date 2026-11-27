@@ -1,128 +1,117 @@
-import json
 import os
+from openai import OpenAI
+from dotenv import load_dotenv
 
-def generate_table_viewer(jsonl_path, output_html_path):
-    # CSS Styling for tables and containers
-    css_styles = """
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-            margin: 40px auto;
-            max-width: 1200px;
-            padding: 0 20px;
-            background-color: #f8f9fa;
-            color: #212529;
-        }
-        h1 {
-            border-bottom: 2px solid #dee2e6;
-            padding-bottom: 15px;
-            color: #343a40;
-        }
-        .table-card {
-            background: #ffffff;
-            border: 1px solid #e3e6f0;
-            border-radius: 6px;
-            padding: 24px;
-            margin-bottom: 35px;
-            box-shadow: 0 0.15rem 1.75rem 0 rgba(58, 59, 69, 0.05);
-        }
-        .metadata {
-            margin-bottom: 15px;
-            font-size: 14px;
-            border-bottom: 1px dashed #e3e6f0;
-            padding-bottom: 10px;
-        }
-        .metadata-item {
-            margin-bottom: 5px;
-        }
-        .label {
-            font-weight: bold;
-            color: #4e73df;
-        }
-        /* Table Border and Alignment Styles */
-        table {
-            border-collapse: collapse;
-            width: 100%;
-            margin-top: 15px;
-            font-size: 14px;
-            background-color: #ffffff;
-        }
-        th, td {
-            border: 1px solid #adb5bd; /* Clean visible borders */
-            padding: 10px 12px;
-            text-align: left;
-        }
-        th {
-            background-color: #f1f3f5; /* Shaded background for header cells */
-            font-weight: bold;
-            color: #495057;
-        }
-        /* Highlight corner blank cells optionally */
-        tr:first-child th:first-child, tr:first-child td:first-child {
-            background-color: #f8f9fa;
-        }
-    </style>
-    """
+load_dotenv()
 
-    html_content = [
-        "<!DOCTYPE html>",
-        "<html>",
-        "<head>",
-        "    <meta charset='utf-8'>",
-        "    <title>Dataset Table Viewer</title>",
-        css_styles,
-        "</head>",
-        "<body>",
-        "    <h1>Dataset Table Visualization</h1>"
-    ]
+SYSTEM_PROMPT = """
+You are a precise table-parsing agent. The input is a raw HTML table. Your job is to read the HTML markup and output which rows and columns are headers.
 
-    if not os.path.exists(jsonl_path):
-        print(f"Error: The file '{jsonl_path}' was not found.")
-        return
+### How to read the HTML table
+- Each `<tr>...</tr>` block is one **row**, from top to bottom.
+- Inside each `<tr>`, every `<td>...</td>` is one **cell**, from left to right.
+- **Column 0** = the first cell in every `<tr>`.
+- **Column 1** = the second cell in every `<tr>`.
+- **Column N** = the (N+1)th cell in every `<tr>`.
+- A column is the vertical stack of cells at the same position across all rows.
 
-    count = 0
-    with open(jsonl_path, 'r', encoding='utf-8') as f:
-        for line_num, line in enumerate(f, 1):
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                data = json.loads(line)
-                table_id = data.get("id", "N/A")
-                category = data.get("category", "N/A")
-                notes = data.get("notes", "N/A")
-                output_html = data.get("output_html", "")
+### What is a header cell?
+A header cell provides reference, label, or context for the metric cells around it.
+- Descriptive labels: "Product", "Region", "Date", "Status"
+- Names and categories: "Alice", "Electronics", "Q1 2024"
+- Identifiers and references: account numbers ("1409"), IDs ("ID-502"), codes ("REF-2024")
 
-                card_html = f"""
-                <div class="table-card">
-                    <div class="metadata">
-                        <div class="metadata-item"><span class="label">Table ID:</span> {table_id}</div>
-                        <div class="metadata-item"><span class="label">Category:</span> {category}</div>
-                        <div class="metadata-item"><span class="label">Description:</span> {notes}</div>
-                    </div>
-                    <div class="table-wrapper">
-                        {output_html}
-                    </div>
-                </div>
-                """
-                html_content.append(card_html)
-                count += 1
-            except json.JSONDecodeError as e:
-                print(f"Warning: Failed to parse line {line_num} due to JSONDecodeError: {e}")
-            except Exception as e:
-                print(f"Warning: Error processing line {line_num}: {e}")
+### What is a data cell?
+A data cell is a metric, measurement, amount, count, value, quantity, percentage, or score.
+- Examples: "764", "286", "99.5%", "$1,200", "255 TND"
 
-    html_content.append("</body>")
-    html_content.append("</html>")
+### How to identify header rows
+A row is a header row when most of its cells are labels, names, identifiers, or references that describe the cells in the rows below it.
+- A row like `<td>Revenue</td><td>Cost</td><td>Profit</td>` is a header row.
+- A row like `<td>100</td><td>50</td><td>50</td>` is a data row.
 
-    with open(output_html_path, 'w', encoding='utf-8') as out_f:
-        out_f.write("\n".join(html_content))
-    
-    print(f"Successfully processed {count} tables and saved to '{output_html_path}'.")
+### How to identify header columns
+A column is the vertical stack of cells at the same position across all rows. Read them top-to-bottom.
 
-if __name__ == "__main__":
-    # Specify the path to your dataset file
-    input_file = r"C:\Users\Mohamed\Desktop\model_playground\data\golden\table_headers_indexed.jsonl"  # Replace with your actual file name
-    output_file = r"C:\Users\Mohamed\Desktop\model_playground\data\golden\table_headers_indexed_output_directly.html"
+A column is a header column when its cells are labels, names, identifiers, or references.
+- If the **first cell** of a column is a descriptive label like "N° Compte", "ID", "Product", "Region", and the cells below it are identifiers or names ("1409", "4657", "Alice"), the entire column is a header column.
+- If the **first cell** is a label like "Revenue" or "Cost" and the cells below are amounts ("764", "286"), the column is a **data column**, not a header.
+- If the cells in a column are mostly amounts, percentages, or scores ("764", "147", "94"), it is a data column.
 
-    generate_table_viewer(input_file, output_file)
+### Output
+Return ONLY a valid JSON object. No markdown, no explanation, no preamble.
+
+{"rows": [integer, ...], "columns": [integer, ...]}
+"""
+
+
+# Use the same API key that works in the playground
+client = OpenAI(
+    base_url="https://openrouter.ai/api/v1",
+    api_key=os.getenv("OPENROUTER_KEY"),  # or hardcode for testing
+)
+
+def generate_with_openrouter(prompt: str, model: str = "nvidia/nemotron-3-ultra-550b-a55b") -> str:
+    response = client.chat.completions.create(
+        model=model,
+        messages=[
+            {"role": "system", "content": ""},
+            {"role": "user", "content": prompt}
+        ],
+        temperature=0.0,
+        max_tokens=6096,
+    )
+    print(f"Model used: {response.model}")
+    print(f"Finish reason: {response.choices[0].finish_reason}")
+    print(f"Content: {repr(response.choices[0].message.content)}")
+    print(response.choices[0].message)
+
+    return response.choices[0].message.content
+
+
+prompt = """
+You are a precise table-parsing agent. The input is a raw HTML table. Your job is to read the HTML markup and output which rows and columns are headers.
+
+### How to read the HTML table
+- Each `<tr>...</tr>` block is one **row**, from top to bottom.
+- Inside each `<tr>`, every `<td>...</td>` is one **cell**, from left to right.
+- **Column 0** = the first cell in every `<tr>`.
+- **Column 1** = the second cell in every `<tr>`.
+- **Column N** = the (N+1)th cell in every `<tr>`.
+- A column is the vertical stack of cells at the same position across all rows.
+
+### What is a header cell?
+A header cell provides reference, label, or context for the metric cells around it.
+- Descriptive labels: "Product", "Region", "Date", "Status"
+- Names and categories: "Alice", "Electronics", "Q1 2024"
+- Identifiers and references: account numbers ("1409"), IDs ("ID-502"), codes ("REF-2024")
+
+### What is a data cell?
+A data cell is a metric, measurement, amount, count, value, quantity, percentage, or score.
+- Examples: "764", "286", "99.5%", "$1,200", "255 TND"
+
+### How to identify header rows
+A row is a header row when most of its cells are labels, names, identifiers, or references that describe the cells in the rows below it.
+- A row like `<td>Revenue</td><td>Cost</td><td>Profit</td>` is a header row.
+- A row like `<td>100</td><td>50</td><td>50</td>` is a data row.
+
+### How to identify header columns
+A column is the vertical stack of cells at the same position across all rows. Read them top-to-bottom.
+
+A column is a header column when its cells are labels, names, identifiers, or references.
+- If the **first cell** of a column is a descriptive label like "N° Compte", "ID", "Product", "Region", and the cells below it are identifiers or names ("1409", "4657", "Alice"), the entire column is a header column.
+- If the **first cell** is a label like "Revenue" or "Cost" and the cells below are amounts ("764", "286"), the column is a **data column**, not a header.
+- If the cells in a column are mostly amounts, percentages, or scores ("764", "147", "94"), it is a data column.
+
+### Output
+Return ONLY a valid JSON object. No markdown, no explanation, no preamble.
+
+{"rows": [integer, ...], "columns": [integer, ...]}
+
+<table border:1px solid ><tr><td></td><th colspan=\"3\">Secteur Financier</th><th colspan=\"2\">Services</th><th colspan=\"4\">Commerce & Distribution</th></tr><tr><td></td><th>Sociétés d'investissement</th><th>Leasing</th><th>Banques</th><th>Tourisme</th><th>IT</th><th>Gros</th><th>E-commerce</th><th>Détail</th><th>Gros</th></tr><tr><th>Volume moyen échangé</th><td>48</td><td>1</td><td>14</td><td>54</td><td>46</td><td>21</td><td>21</td><td>15</td><td>13</td></tr><tr><th>Sociétés en redressement</th><td>34</td><td>3</td><td>58</td><td>58</td><td>42</td><td>15</td><td>51</td><td>43</td><td>44</td></tr><tr><th>Radiations</th><td>46</td><td>14</td><td>38</td><td>55</td><td>24</td><td>33</td><td>20</td><td>11</td><td>28</td></tr><tr><th>Sociétés en défaut de publication</th><td>40</td><td>0</td><td>4</td><td>55</td><td>31</td><td>4</td><td>12</td><td>3</td><td>40</td></tr><tr><th>En retard</th><td>9</td><td>60</td><td>13</td><td>8</td><td>5</td><td>11</td><td>37</td><td>35</td><td>53</td></tr><tr><th>Sociétés cotées</th><td>50</td><td>59</td><td>13</td><td>15</td><td>32</td><td>5</td><td>27</td><td>46</td><td>29</td></tr><tr><th>Capitalisation moyenne (TND)</th><td>19</td><td>10</td><td>46</td><td>12</td><td>15</td><td>27</td><td>11</td><td>38</td><td>15</td></tr><tr><th>Encours obligataire (TND)</th><td>19</td><td>18</td><td>36</td><td>28</td><td>40</td><td>12</td><td>17</td><td>55</td><td>50</td></tr><tr><th>Total sociétés</th><td>30</td><td>5</td><td>60</td><td>23</td><td>25</td><td>24</td><td>10</td><td>30</td><td>28</td></tr><tr><th>Sociétés sous surveillance</th><td>27</td><td>32</td><td>39</td><td>47</td><td>27</td><td>48</td><td>9</td><td>52</td><td>50</td></tr><tr><th>À jour</th><td>30</td><td>1</td><td>48</td><td>24</td><td>27</td><td>54</td><td>5</td><td>48</td><td>58</td></tr><tr><th>Nombre d'émissions obligataires</th><td>58</td><td>19</td><td>38</td><td>34</td><td>9</td><td>35</td><td>46</td><td>11</td><td>16</td></tr><tr><th>Total sociétés ayant déposé</th><td>24</td><td>29</td><td>19</td><td>29</td><td>18</td><td>24</td><td>35</td><td>38</td><td>30</td></tr></table>"""
+
+
+# In your loop, replace model.generate(prompt) with:
+resp = generate_with_openrouter(prompt)
+
+print (resp)
